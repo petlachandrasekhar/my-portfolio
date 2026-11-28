@@ -118,6 +118,26 @@ describe('Portfolio client', () => {
     expect(screen.getByText('A personal portfolio about Alluri Seetha Rama Raju, showcasing skills, projects, and experience.')).toBeInTheDocument()
   })
 
+  it('links Inventory Manager to its live deployment', async () => {
+    render(<App />)
+
+    expect(await screen.findByRole('link', { name: 'Open Inventory Manager live site' })).toHaveAttribute(
+      'href',
+      'https://inventory-manager-1-22kl.onrender.com',
+    )
+  })
+
+  it('links the visually impaired users project to its live deployment', async () => {
+    render(<App />)
+
+    expect(await screen.findByRole('link', {
+      name: 'Open Aarogya Drishti for Visually Impaired Users live site',
+    })).toHaveAttribute(
+      'href',
+      'https://companion-app-for-visually-impaired-n9tp.onrender.com',
+    )
+  })
+
   it('links Aarogya Drishti to its live deployment and GitHub repository', async () => {
     render(<App />)
     const title = await screen.findByRole('heading', { name: 'Aarogya Drishti', level: 3 })

@@ -605,6 +605,28 @@ function App() {
                           Live <ArrowUpRight size={14} />
                         </a>
                       )}
+                      {repo === 'inventory-manager' && (
+                        <a
+                          className="project-source"
+                          href="https://inventory-manager-1-22kl.onrender.com"
+                          target="_blank"
+                          rel="noreferrer"
+                          aria-label={`Open ${title} live site`}
+                        >
+                          Live <ArrowUpRight size={14} />
+                        </a>
+                      )}
+                      {repo === 'companion-app-for-visually-impaired-users' && (
+                        <a
+                          className="project-source"
+                          href="https://companion-app-for-visually-impaired-n9tp.onrender.com"
+                          target="_blank"
+                          rel="noreferrer"
+                          aria-label={`Open ${title} live site`}
+                        >
+                          Live <ArrowUpRight size={14} />
+                        </a>
+                      )}
                       {repo === 'student-grade-portal' && (
                         <a
                           className="project-source"
