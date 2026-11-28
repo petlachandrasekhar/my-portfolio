@@ -29,7 +29,7 @@ export const PROJECTS = [
   {
     id: 'visionaid',
     number: '04',
-    title: 'Aarogya Drishti Accessibility',
+    title: 'Aarogya Drishti for Visually Impaired Users',
     category: 'Accessibility · Healthcare',
     description: 'Team of 2 · Full-stack developer · Sep–Oct 2026. An accessible oral-health platform with voice commands, screen-reader support, speech-to-text, text-to-speech, an AI voice assistant, and access to specialists.',
     stack: ['React.js', 'Node.js', 'Express.js', 'MongoDB', 'HTML5', 'CSS3', 'JavaScript'],

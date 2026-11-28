@@ -9,6 +9,7 @@ import {
   Braces,
   Check,
   ChevronDown,
+  CloudSun,
   Code2,
   Database,
   GraduationCap,
@@ -19,11 +20,13 @@ import {
   Lightbulb,
   Mail,
   Menu,
+  Moon,
   MoveUpRight,
   Paintbrush,
   Server,
   Send,
   Sparkles,
+  Sun,
   UserRound,
   Workflow,
   X,
@@ -50,6 +53,7 @@ const LINKEDIN_PROFILE = (() => {
   }
 })()
 const EMPTY_CONTACT = { name: '', email: '', message: '', website: '' }
+const THEME_ORDER = ['sky', 'sunset', 'night']
 const profileImages = import.meta.glob('./assets/profile.jpg', {
   eager: true,
   query: '?url',
@@ -63,7 +67,7 @@ function Reveal({ children, className, delay = 0, amount = 0.15 }) {
   return (
     <motion.div
       className={className}
-      initial={reducedMotion ? false : { opacity: 0, y: 24 }}
+      initial={false}
       whileInView={reducedMotion ? undefined : { opacity: 1, y: 0 }}
       viewport={{ once: true, amount }}
       transition={reducedMotion ? { duration: 0 } : { duration: 0.65, delay, ease: [0.22, 1, 0.36, 1] }}
@@ -128,7 +132,7 @@ const FALLBACK_PROJECTS = [
   {
     repo: 'companion-app-for-visually-impaired-users',
     category: 'ACCESSIBILITY · HEALTHCARE',
-    title: 'Aarogya Drishti Accessibility',
+    title: 'Aarogya Drishti for Visually Impaired Users',
     description: 'Team of 2 · Full-stack developer · Sep–Oct 2026. An accessible oral-health platform with voice commands, screen-reader support, speech-to-text, text-to-speech, an AI voice assistant, and access to specialists.',
     stack: ['React.js', 'Node.js', 'Express.js', 'MongoDB', 'HTML5', 'CSS3', 'JavaScript'],
   },
@@ -159,9 +163,10 @@ const navigation = [
   { label: 'Contact', href: '#contact' },
 ]
 
-function Header() {
+function Header({ theme, onThemeChange }) {
   const [menuOpen, setMenuOpen] = useState(false)
   const closeMenu = () => setMenuOpen(false)
+  const nextTheme = THEME_ORDER[(THEME_ORDER.indexOf(theme) + 1) % THEME_ORDER.length]
 
   return (
     <header className="site-header">
@@ -188,12 +193,25 @@ function Header() {
             <a key={href} href={href} onClick={closeMenu}>{label}</a>
           ))}
         </nav>
+        <button
+          className="theme-toggle"
+          type="button"
+          aria-label={`Switch to ${nextTheme} theme`}
+          title={`${nextTheme[0].toUpperCase()}${nextTheme.slice(1)} theme`}
+          onClick={onThemeChange}
+        >
+          {nextTheme === 'sky' ? <CloudSun size={17} /> : nextTheme === 'sunset' ? <Sun size={17} /> : <Moon size={17} />}
+        </button>
       </div>
     </header>
   )
 }
 
 function App() {
+  const [theme, setTheme] = useState(() => {
+    const savedTheme = window.localStorage.getItem('portfolio-theme')
+    return THEME_ORDER.includes(savedTheme) ? savedTheme : 'night'
+  })
   const [projects, setProjects] = useState(FALLBACK_PROJECTS)
   const [contact, setContact] = useState(EMPTY_CONTACT)
   const [formState, setFormState] = useState('idle')
@@ -201,6 +219,11 @@ function App() {
   const [profileImageAvailable, setProfileImageAvailable] = useState(Boolean(PROFILE_IMAGE))
   const [webglAvailable, setWebglAvailable] = useState(false)
   const reducedMotion = useReducedMotion()
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme
+    window.localStorage.setItem('portfolio-theme', theme)
+  }, [theme])
 
   useEffect(() => {
     if (!supportsWebGL()) return undefined
@@ -272,7 +295,10 @@ function App() {
   return (
     <>
       <a className="skip-link" href="#main-content">Skip to content</a>
-      <Header />
+      <Header
+        theme={theme}
+        onThemeChange={() => setTheme((current) => THEME_ORDER[(THEME_ORDER.indexOf(current) + 1) % THEME_ORDER.length])}
+      />
 
       <main id="main-content" tabIndex="-1">
         <section className="hero section-shell" id="home" aria-labelledby="home-title">
@@ -327,7 +353,7 @@ function App() {
           <div className="hero-art" aria-hidden="true">
             {webglAvailable ? (
               <Suspense fallback={<div className="scene-fallback" />}>
-                <Scene reducedMotion={Boolean(reducedMotion)} />
+                <Scene reducedMotion={Boolean(reducedMotion)} theme={theme} />
               </Suspense>
             ) : <div className="scene-fallback" />}
             <div className="hero-portrait-orb">
@@ -579,6 +605,17 @@ function App() {
                           Live <ArrowUpRight size={14} />
                         </a>
                       )}
+                      {repo === 'student-grade-portal' && (
+                        <a
+                          className="project-source"
+                          href="https://student-grade-portal-frontend.onrender.com"
+                          target="_blank"
+                          rel="noreferrer"
+                          aria-label={`Open ${title} live site`}
+                        >
+                          Live <ArrowUpRight size={14} />
+                        </a>
+                      )}
                       <a
                         className="project-source"
                         href="https://github.com/petlachandrasekhar"
@@ -615,6 +652,54 @@ function App() {
             </Reveal>
           </div>
           <div className="achievement-grid">
+            <Reveal>
+              <article className="project-card glass-card achievement-card">
+                <p className="project-category">COURSE CERTIFICATE · NOV 19, 2026</p>
+                <h3>Server-side Programming with Node.js for Beginners</h3>
+                <p className="project-description">
+                  <strong>Completed</strong><br />
+                  Infosys Springboard · November 19, 2026
+                  <br /><br />
+                  Successfully completed the Server-side Programming with Node.js for Beginners
+                  course offered by Infosys Springboard. Gained foundational knowledge of
+                  server-side programming, Node.js concepts, backend development, and building
+                  server-side applications.
+                </p>
+                <a
+                  className="certificate-pdf-link"
+                  href="/certificates/server-side-programming-nodejs.pdf"
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label="View Node.js course certificate PDF"
+                >
+                  <FileDown size={15} /> View certificate (PDF) <ArrowUpRight size={14} />
+                </a>
+              </article>
+            </Reveal>
+            <Reveal delay={0.04}>
+              <article className="project-card glass-card achievement-card">
+                <p className="project-category">COURSE CERTIFICATE · NOV 21, 2026</p>
+                <h3>Learning MongoDB</h3>
+                <p className="project-description">
+                  <strong>Completed</strong><br />
+                  Infosys Springboard · November 21, 2026
+                  <br /><br />
+                  Successfully completed the Learning MongoDB course offered by Infosys Springboard.
+                  Developed foundational knowledge of MongoDB, NoSQL database concepts,
+                  document-based data storage, database management, and handling data in modern
+                  applications.
+                </p>
+                <a
+                  className="certificate-pdf-link"
+                  href="/certificates/learning-mongodb.pdf"
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label="View MongoDB course certificate PDF"
+                >
+                  <FileDown size={15} /> View certificate (PDF) <ArrowUpRight size={14} />
+                </a>
+              </article>
+            </Reveal>
             <Reveal>
               <article className="project-card glass-card achievement-card">
                 <p className="project-category">HACKATHON · ITDA PADERU · SEP 2026</p>

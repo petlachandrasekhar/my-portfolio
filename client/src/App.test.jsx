@@ -7,7 +7,7 @@ const fallbackTitles = [
   'Alluri Seetha Rama Raju',
   'Inventory Manager',
   'Practice Coding',
-  'Aarogya Drishti Accessibility',
+  'Aarogya Drishti for Visually Impaired Users',
   'Student Grade Portal',
   'Aarogya Drishti',
 ]
@@ -75,6 +75,27 @@ describe('Portfolio client', () => {
     )
   })
 
+  it('switches between sunset and night themes', async () => {
+    const user = userEvent.setup()
+    window.localStorage.setItem('portfolio-theme', 'sky')
+    render(<App />)
+
+    expect(document.documentElement.dataset.theme).toBe('sky')
+    await user.click(screen.getByRole('button', { name: 'Switch to sunset theme' }))
+    expect(document.documentElement.dataset.theme).toBe('sunset')
+    await user.click(screen.getByRole('button', { name: 'Switch to night theme' }))
+    expect(document.documentElement.dataset.theme).toBe('night')
+    await user.click(screen.getByRole('button', { name: 'Switch to sky theme' }))
+    expect(document.documentElement.dataset.theme).toBe('sky')
+  })
+
+  it('uses the original night theme when no preference has been saved', () => {
+    window.localStorage.removeItem('portfolio-theme')
+    render(<App />)
+
+    expect(document.documentElement.dataset.theme).toBe('night')
+  })
+
   it("renders Chandrasekhar Petla's supplied profile photo", () => {
     const { container } = render(<App />)
     expect(screen.getByRole('img', { name: 'Portrait of Chandrasekhar Petla' })).toHaveAttribute(
@@ -133,6 +154,27 @@ describe('Portfolio client', () => {
       'src',
       'https://api.careerezi.com/api/public/certificates/ad28dce992284fafa21c4686658f7d51.webp?w=480',
     )
+  })
+
+  it('links the Node.js and MongoDB course certificates to their PDFs', () => {
+    render(<App />)
+
+    expect(screen.getByRole('heading', { name: 'Server-side Programming with Node.js for Beginners' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'View Node.js course certificate PDF' })).toHaveAttribute(
+      'href',
+      '/certificates/server-side-programming-nodejs.pdf',
+    )
+    expect(screen.getByRole('heading', { name: 'Learning MongoDB' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'View MongoDB course certificate PDF' })).toHaveAttribute(
+      'href',
+      '/certificates/learning-mongodb.pdf',
+    )
+    const nodeCard = screen.getByRole('heading', { name: 'Server-side Programming with Node.js for Beginners' }).closest('article')
+    const mongoCard = screen.getByRole('heading', { name: 'Learning MongoDB' }).closest('article')
+    expect(nodeCard).toHaveTextContent('Infosys Springboard · November 19, 2026')
+    expect(nodeCard).toHaveTextContent(/foundational knowledge of server-side programming/)
+    expect(mongoCard).toHaveTextContent('Infosys Springboard · November 21, 2026')
+    expect(mongoCard).toHaveTextContent(/foundational knowledge of MongoDB/)
   })
 
   it('shows the education and learning timeline from the supplied journey', async () => {

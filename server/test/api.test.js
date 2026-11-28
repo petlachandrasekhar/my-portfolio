@@ -59,6 +59,22 @@ describe('Portfolio API', () => {
     expect(response.body).toEqual(PROJECTS)
   })
 
+  it('allows the local development client through CORS but rejects unknown origins', async () => {
+    await request(app)
+      .get('/api/projects')
+      .set('Origin', 'http://localhost:5173')
+      .expect('Access-Control-Allow-Origin', 'http://localhost:5173')
+      .expect(200)
+
+    await request(app)
+      .get('/api/projects')
+      .set('Origin', 'https://untrusted.example')
+      .expect((response) => {
+        expect(response.headers['access-control-allow-origin']).toBeUndefined()
+      })
+      .expect(200)
+  })
+
   it('seeds the default project records idempotently', async () => {
     expect(await seedProjects()).toBe(6)
     expect(await seedProjects()).toBe(6)

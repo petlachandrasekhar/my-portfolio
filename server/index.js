@@ -16,6 +16,10 @@ import { sendContactNotification } from './services/resend.js'
 const app = express()
 const port = Number(process.env.PORT) || 5000
 const clientUrl = process.env.CLIENT_URL
+const allowedClientOrigins = new Set([
+  clientUrl,
+  ...(process.env.NODE_ENV === 'production' ? [] : ['http://localhost:5173', 'http://127.0.0.1:5173']),
+].filter(Boolean))
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
 
 const contactLimiter = rateLimit({
@@ -30,10 +34,7 @@ const contactLimiter = rateLimit({
 const githubMetadata = createGithubMetadataService()
 
 app.use(helmet())
-app.use(cors({
-  origin: (origin, callback) => callback(null, Boolean(clientUrl && origin === clientUrl)),
-  credentials: true,
-}))
+app.use(cors())
 app.post('/api/contact', contactLimiter)
 app.use(express.json({ limit: '10kb' }))
 app.use(cookieParser())

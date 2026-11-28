@@ -2,7 +2,15 @@ import React from 'react'
 import { Canvas, useThree } from '@react-three/fiber'
 import { Float, MeshDistortMaterial, OrbitControls, Sphere, Stars, Torus } from '@react-three/drei'
 
-function Orb({ reducedMotion }) {
+function Orb({ reducedMotion, theme }) {
+  const sunset = theme === 'sunset'
+  const sky = theme === 'sky'
+  const colors = sunset
+    ? { orb: '#df6ac9', emissive: '#6f244e', ring: '#ffb36b', ringSecondary: '#ffd27a' }
+    : sky
+      ? { orb: '#579fd0', emissive: '#255c8b', ring: '#72d2e8', ringSecondary: '#8f9ce0' }
+      : { orb: '#7c3aed', emissive: '#321268', ring: '#66e5ce', ringSecondary: '#a28aff' }
+
   return (
     <Float
       speed={reducedMotion ? 0 : 1.4}
@@ -12,8 +20,8 @@ function Orb({ reducedMotion }) {
       <group rotation={[0.15, 0, -0.2]}>
         <Sphere args={[1.18, 64, 64]} scale={1.15}>
           <MeshDistortMaterial
-            color="#7c3aed"
-            emissive="#321268"
+            color={colors.orb}
+            emissive={colors.emissive}
             emissiveIntensity={0.9}
             roughness={0.2}
             metalness={0.65}
@@ -22,10 +30,10 @@ function Orb({ reducedMotion }) {
           />
         </Sphere>
         <Torus args={[1.64, 0.012, 16, 160]} rotation={[1.22, 0.1, 0.25]}>
-          <meshBasicMaterial color="#66e5ce" transparent opacity={0.72} />
+          <meshBasicMaterial color={colors.ring} transparent opacity={0.72} />
         </Torus>
         <Torus args={[1.88, 0.008, 12, 160]} rotation={[0.22, 1.15, -0.3]}>
-          <meshBasicMaterial color="#a28aff" transparent opacity={0.42} />
+          <meshBasicMaterial color={colors.ringSecondary} transparent opacity={0.42} />
         </Torus>
       </group>
     </Float>
@@ -48,7 +56,10 @@ function StarField({ reducedMotion }) {
   )
 }
 
-export default function Scene({ reducedMotion }) {
+export default function Scene({ reducedMotion, theme }) {
+  const sunset = theme === 'sunset'
+  const sky = theme === 'sky'
+
   return (
     <div className="scene" aria-hidden="true">
       <Canvas
@@ -57,10 +68,10 @@ export default function Scene({ reducedMotion }) {
         fallback={<div className="scene-fallback" />}
       >
         <ambientLight intensity={0.8} />
-        <pointLight position={[3, 2, 4]} intensity={28} color="#7c3aed" />
-        <pointLight position={[-3, -2, 3]} intensity={18} color="#14b8a6" />
+        <pointLight position={[3, 2, 4]} intensity={28} color={sunset ? '#ff9a73' : sky ? '#71c9ed' : '#7c3aed'} />
+        <pointLight position={[-3, -2, 3]} intensity={18} color={sunset ? '#d879bb' : sky ? '#8a9de7' : '#14b8a6'} />
         <StarField reducedMotion={reducedMotion} />
-        <Orb reducedMotion={reducedMotion} />
+        <Orb reducedMotion={reducedMotion} theme={theme} />
         <OrbitControls
           enableZoom={false}
           enablePan={false}
